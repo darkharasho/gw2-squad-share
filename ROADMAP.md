@@ -10,15 +10,16 @@ Each phase is useful on its own. Nobody has to finish everything before players 
 
 ## Phase 1: axidps speaks today's protocol (no addon change)
 
-axidps adds a second sharing link that speaks `evtc_rpc` types 1–5 exactly as the addon does
-today, in budget mode (heals, barrier, combat enter/exit).
+axidps keeps its own relay and **also** connects to the healing stats server,
+`evtc-rpc.kappa322.com`, with the maintainer's permission. On that second link it speaks
+`evtc_rpc` types 1–5 exactly as the addon does today, in budget mode (heals, barrier, combat
+enter/exit).
 
 - **Sending:** `RegisterSelf`, an `AddPeer` for each squad member, and its heals packed as local
   `cbtevent`s (SPEC §6 "Type 16 → type 5" describes the packing).
 - **Receiving:** `CombatEvent` from addon users is turned into heals in axidps's meter and logs.
-- **Server:** whichever one the healing stats maintainer agrees to. That could be the default
-  `evtc-rpc.kappa322.com` (it carries extra load, so only with permission), or a second
-  `evtc_rpc_server` run by axidps.
+- **Duplicates:** an axidps squadmate reaches the receiver over both servers. The receiver takes
+  each reporter from one server only, preferring axidps's own relay (SPEC §4.1).
 
 The result: addon users see axidps users' healing and the other way round, with today's addon
 builds.
@@ -26,26 +27,27 @@ builds.
 ## Phase 2: SquadShare frames (type 16)
 
 - [ ] Reference encoder and decoder plus test vectors (Rust and C++).
-- [ ] `evtc_rpc_server` accepts `Hello`/`Audience`/`Batch`, routes them like `AddPeer`, and
-      translates for legacy peers (SPEC §6).
-- [ ] Optionally, a WebSocket frontend: the server's `ConnectionInterface` and the new
-      `networking/Socket.*` look like room for one.
+- [ ] Propose a pull request to the healing stats repo: `evtc_rpc_server` accepts
+      `Hello`/`Audience`/`Batch`, routes them like `AddPeer`, and translates for legacy peers
+      (SPEC §6).
 - [ ] The addon sends type 16 when the server's `Welcome` says it can, and falls back to types 1–5
       otherwise.
 - [ ] axidps moves its relay to the same frames, and keeps its JSON relay for older axidps
       builds until they age out.
+- [ ] Optionally, a WebSocket frontend for `evtc_rpc_server`: its `ConnectionInterface` and the
+      new `networking/Socket.*` look like room for one.
 
-## Phase 3: link servers together
+## Phase 3: one client, several servers
 
-Each tool keeps its own default server; the servers trade batches for accounts they share.
+Servers don't relay to each other. A client that wants to reach another tool's players connects
+to that tool's server too (SPEC §4.1).
 
-- A server connects to another as a client with the `relay` capability. It sends one
-  `Audience` covering all of its users' peers, and passes on batches with `from` set.
-- It never forwards back to the server a batch came from (SPEC §4).
-- To decide: which servers trust each other, and how (OPEN-QUESTIONS "Federation").
+- [ ] `Batch.batch_id` on every batch, and receivers drop the copy that arrives second.
+- [ ] Receivers pick one server per reporter when copies can't be matched.
+- [ ] Each tool keeps its own server, free to extend it; type 16 is the common language between them.
 
 ## Phase 4: extras
 
-- [ ] Sealing (end-to-end encryption, the addon's issue #13).
-- [ ] Optional GW2 API key check of account names.
+- [ ] Optional GW2 API key check of account names (`verify`, SPEC §3).
+- [ ] Sealing (end-to-end encryption, the addon's issue #13). Nice to have, optional.
 - [ ] `overheal`, if either tool learns to compute it.

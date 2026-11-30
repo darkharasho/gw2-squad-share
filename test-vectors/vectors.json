@@ -28,18 +28,18 @@
     },
     {
       "name": "squadshare.batch.heal",
-      "note": "Type 16 Batch (as sent, no 'from'): one Heal at t=1796000000000, Healer.1234 (42) \u2192 Scrapper.5678 (77), skill 9083, healing 1500. A translating server turns it into legacy.combat_event.direct_heal (with time per its counter for the receiver).",
-      "hex": "0100000010000000223512330880d0c4cfa234122a0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4620dc0b"
+      "note": "Type 16 Batch (as sent, no 'from'): one Heal at t=1796000000000, Healer.1234 (42) \u2192 Scrapper.5678 (77), skill 9083, healing 1500, batch_id 0x5EEDF00D00000001. A translating server turns it into legacy.combat_event.direct_heal (with time per its counter for the receiver).",
+      "hex": "0100000010000000223e12330880d0c4cfa234122a0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4620dc0b19010000000df0ed5e"
     },
     {
       "name": "squadshare.batch.barrier_forwarded",
       "note": "Type 16 Batch as forwarded by a server (from = Healer.1234): barrier 800 over time to a downed Scrapper.5678. Translates to legacy.combat_event.barrier_tick.",
-      "hex": "010000001000000022460a0b4865616c65722e31323334123708fad1c4cfa234122e0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4628a00630013801"
+      "hex": "0100000010000000224f0a0b4865616c65722e31323334123708fad1c4cfa234122e0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4628a0063001380119020000000df0ed5e"
     },
     {
       "name": "squadshare.batch.minion_heal",
       "note": "Type 16 Batch: Healer.1234's minion (species 6519, instance 91) heals Scrapper.5678 for 320 over time.",
-      "hex": "0100000010000000223c123a0890d3c4cfa23412310a14085b1a100a0b4865616c65722e3132333410f7321211084d120d53637261707065722e3536373818b96020c0023001"
+      "hex": "01000000100000002245123a0890d3c4cfa23412310a14085b1a100a0b4865616c65722e3132333410f7321211084d120d53637261707065722e3536373818b96020c002300119030000000df0ed5e"
     }
   ]
 }

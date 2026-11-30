@@ -38,9 +38,10 @@ This repo proposes how to fix that without either project giving up what it has.
 4. **Agree on how copies are counted.** One heal may be reported by several players (the healer
    and the target). Counting rules and log flags are written down once, so both tools show the
    same numbers and write logs Elite Insights reads the same way.
-5. **Bridge first, then federate.** Step one needs no change to the addon at all: axidps learns
-   to speak today's protocol. Later, relays can link to each other, so players stay on their
-   own tool's server.
+5. **Bridge first; clients talk to both servers.** Step one needs no change to the addon at
+   all: axidps learns to speak today's protocol and connects to the addon's server as well as its
+   own. Servers don't relay to each other. A client may connect to several servers, and receivers
+   drop the copies that arrive twice.
 
 ## Read next
 

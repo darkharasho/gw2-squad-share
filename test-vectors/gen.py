@@ -53,6 +53,9 @@ def f_bytes(field, b):
         b = b.encode()
     return varint(field << 3 | 2) + varint(len(b)) + b if b else b""
 
+def f_fixed64(field, n):
+    return varint(field << 3 | 1) + struct.pack("<Q", n) if n else b""
+
 def f_msg(field, b):  # sub-messages are written even when empty
     return varint(field << 3 | 2) + varint(len(b)) + b
 
@@ -78,10 +81,11 @@ def heal(src, dst, skill, healing, barrier, over_time=False, downed=False):
 def event(t, kind_field, kind):
     return f_varint(1, t) + f_msg(kind_field, kind)
 
-def batch(events, sender=""):
+def batch(events, batch_id, sender=""):
     body = f_bytes(1, sender)
     for e in events:
         body += f_msg(2, e)
+    body += f_fixed64(3, batch_id)
     return f_msg(4, body)
 
 # ---- the vectors ----
@@ -108,21 +112,23 @@ H = hello(HEALER, 42, "example/0.1", ["heal", "combat"])
 add("squadshare.hello", "Type 16 Hello: Healer.1234, instance 42, capabilities heal + combat, no room.",
     header(SQUADSHARE) + H)
 
-B = batch([event(T0, 2, heal(agent(42, account=HEALER), agent(77, account=SCRAPPER), 9083, 1500, 0))])
+B = batch([event(T0, 2, heal(agent(42, account=HEALER), agent(77, account=SCRAPPER), 9083, 1500, 0))], batch_id=0x5EEDF00D00000001)
 add("squadshare.batch.heal",
     f"Type 16 Batch (as sent, no 'from'): one Heal at t={T0}, Healer.1234 (42) → Scrapper.5678 (77), "
-    "skill 9083, healing 1500. A translating server turns it into legacy.combat_event.direct_heal "
+    "skill 9083, healing 1500, batch_id 0x5EEDF00D00000001. A translating server turns it into legacy.combat_event.direct_heal "
     "(with time per its counter for the receiver).",
     header(SQUADSHARE) + B)
 
 B2 = batch([event(T0 + 250, 2, heal(agent(42, account=HEALER), agent(77, account=SCRAPPER), 9083, 0, 800,
-                                    over_time=True, downed=True))], sender=HEALER)
+                                    over_time=True, downed=True))],
+           batch_id=0x5EEDF00D00000002, sender=HEALER)
 add("squadshare.batch.barrier_forwarded",
     "Type 16 Batch as forwarded by a server (from = Healer.1234): barrier 800 over time to a downed "
     "Scrapper.5678. Translates to legacy.combat_event.barrier_tick.",
     header(SQUADSHARE) + B2)
 
-M = batch([event(T0 + 400, 2, heal(agent(91, minion=(HEALER, 6519)), agent(77, account=SCRAPPER), 12345, 320, 0, over_time=True))])
+M = batch([event(T0 + 400, 2, heal(agent(91, minion=(HEALER, 6519)), agent(77, account=SCRAPPER), 12345, 320, 0, over_time=True))],
+          batch_id=0x5EEDF00D00000003)
 add("squadshare.batch.minion_heal",
     "Type 16 Batch: Healer.1234's minion (species 6519, instance 91) heals Scrapper.5678 for 320 over time.",
     header(SQUADSHARE) + M)

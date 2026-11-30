@@ -11,7 +11,7 @@ The key words MUST, SHOULD and MAY are used as in RFC 2119.
 - Receivers don't need the sender's agent ids, struct layout or clock.
 - Every tool counts the same numbers the same way, and writes logs that readers dedupe the same
   way.
-- A server can be run by anyone, and servers can link to each other.
+- A server can be run by anyone, and a client can use several servers at once.
 
 Not goals: sharing positions, building a general raid-data bus, replacing arcdps logs.
 
@@ -79,7 +79,13 @@ The account name is self-asserted; nothing in the game proves it. Servers MUST a
   `Error{code:"replaced"}`.
 
 These rules merge the healing stats addon's 30 s collision window with axidps's token. Tokens are
-kept in memory only. Stronger identity (GW2 API key checks) is an open question.
+kept in memory only.
+
+**Optional API key check.** A server MAY offer `verify` in `Welcome.capabilities`. A client that
+has a GW2 API key MAY then put it in `Hello.gw2_api_key`. The server reads `/v2/account` once,
+compares the name with `Hello.account`, and forgets the key. It refuses a mismatch with
+`Error{code:"account_mismatch"}` and lists checked accounts in `Presence.verified`. Checking is
+never required: unchecked accounts work as before, and tools MAY show checked ones as such.
 
 ## 4. Who receives what
 
@@ -89,12 +95,28 @@ A batch from account **A** goes to every connected account **B** such that eithe
    for it (today's healing stats rule, unchanged); or
 2. **Room:** A and B sent the same non-empty `Hello.room`.
 
-A server MUST NOT send a batch back to its sender, and MUST NOT forward a forwarded batch again.
+A server MUST NOT send a batch back to its sender. Servers don't forward to each other; see §4.1.
 
 Peer lists work for every tool: each client knows its squad's accounts and instance ids. Rooms
 are an extra for tools that can read a squad key from the game: they also reach squadmates on
 another map instance, such as a squad split across Eternal Battlegrounds overflow. A room id MUST
 be a hash, never the raw key. axidps would use `hex(SHA-256("gw2-squad-share-room-v1:" + key))`.
+
+### 4.1 Several servers
+
+Each tool keeps its own server and may extend it. To reach players of another tool, a **client**
+connects to that tool's server as well, instead of the servers relaying to each other. For
+example, axidps keeps its own relay and also connects to the healing stats server.
+
+- A client MAY connect to any number of servers. It sends the same `Hello`, `Audience` and
+  `Batch` frames to each one that speaks type 16, and types 1–5 to each one that doesn't.
+- Every `Batch` a client sends carries a random, non-zero `batch_id`, the same on every server.
+  A receiver drops a batch whose `(from, batch_id)` it has seen in the last 5 minutes.
+- Copies without a shared `batch_id` (a legacy type 5, or a server's translation of one) can't
+  be matched one by one. A receiver therefore takes each **reporter's** events from one server
+  only. It prefers a server where the reporter speaks type 16, and otherwise uses the first one
+  it heard the reporter on. The choice is per reporter and per fight, so a reporter who drops off
+  one server mid-fight doesn't double count.
 
 ## 5. Events
 
@@ -209,11 +231,16 @@ readers dedupe it exactly as they do today.
 
 ## 8. Privacy
 
-- Sending is **off unless the user turns it on**, or clearly disclosed when on by default. Today
-  healing stats is off by default and axidps is on, with a setting and a guide page.
+- **Each tool picks its own default.** Healing stats shares only when the user turns it on.
+  axidps shares by default, because a squad's healing is only complete when most of it shares.
+  A tool that shares by default MUST say so where the user sees the numbers (axidps shows a
+  "Sharing" mark in its Healing window), MUST offer a setting to turn it off, and SHOULD explain it
+  in its docs.
+- Turning sharing off MUST close the connection, not just stop sending, so the server no longer
+  lists the user in anyone's `Presence`.
 - Servers MUST NOT store events. They MAY keep aggregate counters (connections, frames by type),
   as `evtc_rpc_server` already does with Prometheus.
 - `Foe` positions are coarse and short-lived, but they are positions. A client MAY round them, or
   leave enemy players out of `condition`.
-- End-to-end sealing (the addon's issue #13) is proposed in
-  [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md#sealing). Field 7 is reserved for it.
+- End-to-end sealing (the addon's issue #13) is a nice-to-have, planned for later and optional
+  (see [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md#sealing)). `Frame.sealed` (field 7) is kept for it.

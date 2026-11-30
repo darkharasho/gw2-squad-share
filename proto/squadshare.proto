@@ -29,11 +29,12 @@ message Hello {
   repeated string capabilities = 4;  // what this client can send and wants to receive; SPEC.md "Capabilities"
   bytes resume_token = 5;          // from an earlier Welcome for this account; empty on the first join
   string room = 6;                 // optional opaque room id (hex); SPEC.md "Who receives what"
+  string gw2_api_key = 7;          // optional; only if Welcome offered "verify". Checked once, never stored
 }
 
 message Welcome {
   bytes resume_token = 1;          // show it in the next Hello to keep the account
-  repeated string capabilities = 2; // what the server supports (e.g. "translate", "room", "ws")
+  repeated string capabilities = 2; // what the server supports (e.g. "translate", "room", "ws", "verify")
   uint32 max_frame_bytes = 3;      // largest Frame the server accepts
 }
 
@@ -51,10 +52,11 @@ message Audience {
 message Presence {
   repeated string online = 1;      // accounts in my audience that are connected, full list
   repeated string clients = 2;     // same order as online: their Hello.client
+  repeated string verified = 3;    // accounts in online whose name the server checked with an API key
 }
 
 message Error {
-  string code = 1;                 // "account_bound", "replaced", "too_large", "bad_frame", "rate"
+  string code = 1;                 // "account_bound", "replaced", "account_mismatch", "too_large", "bad_frame", "rate"
   string message = 2;
 }
 
@@ -63,6 +65,7 @@ message Error {
 message Batch {
   string from = 1;                 // set by the server on forwarded batches; empty when the client sends
   repeated Event events = 2;       // in time order
+  fixed64 batch_id = 3;            // random, non-zero, set by the sender; the same on every server it sends to (SPEC.md 4.1)
 }
 
 message Event {
