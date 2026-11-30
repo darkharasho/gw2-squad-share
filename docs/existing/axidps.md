@@ -26,8 +26,12 @@ default. Its user guide is
 
 ## Rooms
 
-- The hook reads a 16-byte key that is the same for every member of a squad or party; it comes
-  from game memory, not from arcdps.
+- The key is the smallest account GUID (16 bytes, compared bytewise) among the squad's or
+  party's members, the local player included. The hook reads the members' account GUIDs from game
+  memory, not from arcdps, whether or not they are in range. Every member computes the same key,
+  but it changes when the member holding it leaves, or one with a smaller GUID joins.
+- It is **not** the squad's chat channel id. Draft 0.2 proposes moving rooms to the channel GUID
+  (SPEC §4), which doesn't change with membership.
 - The room id is the lowercase hex `SHA-256("axidps-room-v1:" + key)`, so the relay never sees
   the key.
 - An all-zero key means "solo", and the client doesn't connect.

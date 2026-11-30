@@ -22,24 +22,34 @@
       "hex": "0100000005000000e204000000000000000000000000000000000000000000000000000020030000000000007b2300002a004d0000000000000100000000000000000101000000000000"
     },
     {
+      "name": "squadshare.clear_peers",
+      "note": "Type 18 ClearPeers: header only, sent after a map change.",
+      "hex": "0100000012000000"
+    },
+    {
       "name": "squadshare.hello",
-      "note": "Type 16 Hello: Healer.1234, instance 42, capabilities heal + combat, no room.",
-      "hex": "01000000100000000a2a0a0b4865616c65722e31323334102a1a0b6578616d706c652f302e3122046865616c2206636f6d626174"
+      "note": "Type 16 Hello: Healer.1234, instance 42, CapHeal|CapCombat, first join (zero token), room = channel GUID 101112131415161718191a1b1c1d1e1f as is, client example/0.1.",
+      "hex": "01000000100000002a00030000000000000000000000000000000000000000000000000000000000000000000000101112131415161718191a1b1c1d1e1f0b0b4865616c65722e313233346578616d706c652f302e31"
     },
     {
       "name": "squadshare.batch.heal",
-      "note": "Type 16 Batch (as sent, no 'from'): one Heal at t=1796000000000, Healer.1234 (42) \u2192 Scrapper.5678 (77), skill 9083, healing 1500, batch_id 0x5EEDF00D00000001. A translating server turns it into legacy.combat_event.direct_heal (with time per its counter for the receiver).",
-      "hex": "0100000010000000223e12330880d0c4cfa234122a0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4620dc0b19010000000df0ed5e"
+      "note": "Type 21 Batch as sent (SenderInstanceId 0), accounts [Healer.1234, Scrapper.5678]: one Heal at t=1796000000000, Healer.1234 (42) -> Scrapper.5678 (77), skill 9083, healing 1500, BatchId 0x5EEDF00D00000001. A translating server turns it into legacy.combat_event.direct_heal (with time per its counter for the receiver).",
+      "hex": "0100000015000000010000000df0ed5e00000201000b4865616c65722e313233340d53637261707065722e3536373801290028f129a20100002a000100000000004d000101000000007b230000dc050000000000000000000000"
     },
     {
       "name": "squadshare.batch.barrier_forwarded",
-      "note": "Type 16 Batch as forwarded by a server (from = Healer.1234): barrier 800 over time to a downed Scrapper.5678. Translates to legacy.combat_event.barrier_tick.",
-      "hex": "0100000010000000224f0a0b4865616c65722e31323334123708fad1c4cfa234122e0a0f082a120b4865616c65722e313233341211084d120d53637261707065722e3536373818fb4628a0063001380119020000000df0ed5e"
+      "note": "Type 21 Batch as forwarded by a server (SenderInstanceId 42): barrier 800 over time to a downed Scrapper.5678. Translates to legacy.combat_event.barrier_tick.",
+      "hex": "0100000015000000020000000df0ed5e2a000201000b4865616c65722e313233340d53637261707065722e353637380129fa28f129a20100002a000100000000004d000101000000007b23000000000000200300000000000003"
     },
     {
       "name": "squadshare.batch.minion_heal",
-      "note": "Type 16 Batch: Healer.1234's minion (species 6519, instance 91) heals Scrapper.5678 for 320 over time.",
-      "hex": "01000000100000002245123a0890d3c4cfa23412310a14085b1a100a0b4865616c65722e3132333410f7321211084d120d53637261707065722e3536373818b96020c002300119030000000df0ed5e"
+      "note": "Type 21 Batch: Healer.1234's minion (species 6519, instance 91) heals Scrapper.5678 for 320 over time.",
+      "hex": "0100000015000000030000000df0ed5e00000201000b4865616c65722e313233340d53637261707065722e3536373801299029f129a20100005b000200771900004d000101000000003930000040010000000000000000000001"
+    },
+    {
+      "name": "squadshare.batch.unknown_event_kind",
+      "note": "Type 21 Batch with an event of unknown kind 99 (size 3) before a self-heal of 200. A reader skips the unknown event and reads the heal.",
+      "hex": "0100000015000000040000000df0ed5e00000102000b4865616c65722e3132333463030102030129f429f129a20100002a000100000000002a000100000000007b230000c8000000000000000000000000"
     }
   ]
 }

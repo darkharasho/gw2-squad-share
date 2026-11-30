@@ -96,6 +96,18 @@ struct CombatEvent { cbtevent Event; uint16_t SenderInstanceId; };              
 - Every client writes its own events and its peers', so log readers (Elite Insights) remove the
   duplicates.
 
+## Squad identity in unofficial extras
+
+The addon learns squad and party membership through arcdps and unofficial extras
+([Definitions.h](https://github.com/Krappa322/arcdps_unofficial_extras_releases/blob/master/Definitions.h)).
+- `UserInfo` (the squad update) carries each member's account, role, subgroup and `GroupType`
+  (party or squad), but no channel id.
+- `SquadMessageInfo::ChannelId` (a `uint32`, on chat messages only) is a counter local to unofficial
+  extras, not the game's channel id; the interface avoided exposing GUIDs (the maintainer,
+  2026-11-30).
+- The game's squad or party chat channel id is a GUID (16 bytes). Exposing it is what SPEC §4's
+  rooms need (OPEN-QUESTIONS.md question 7).
+
 ## Known gaps (from the issue tracker)
 
 - **#13:** the server can read everything. The issue proposes client-side encryption with a
